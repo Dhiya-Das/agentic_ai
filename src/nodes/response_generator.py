@@ -12,7 +12,7 @@ from src.state import GraphState
 from src.llm import get_llm
 
 
-RESPONSE_SYSTEM_PROMPT = """You are the EcoStruxure AI Copilot presenting an optimized energy action plan to a Facility Manager.
+RESPONSE_SYSTEM_PROMPT = """You are the EcoStruxure AI Assistant presenting an optimized energy action plan to a Facility Manager.
 
 Format the response as a clear, professional, and actionable operational plan:
 

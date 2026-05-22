@@ -41,7 +41,7 @@ def print_banner():
     print("""
 ╔══════════════════════════════════════════════════════════════════════╗
 ║                                                                      ║
-║   ⚡ EcoStruxure AI Copilot - Microgrid Optimization Agent ⚡        ║
+║   ⚡ EcoStruxure AI Assistant - Microgrid Optimization Agent ⚡       ║
 ║                                                                      ║
 ║   LangGraph Multi-Agent System with Parallel Execution               ║
 ║   Schneider Electric Demo                                            ║
