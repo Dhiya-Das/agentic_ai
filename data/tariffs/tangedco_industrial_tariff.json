@@ -1,0 +1,28 @@
+{
+  "utility": "TANGEDCO_Industrial_Tariff",
+  "state": "Tamil Nadu",
+  "consumer_category": "HT_Industrial",
+  "currency": "INR",
+  "base_rate_per_kWh": 7.50,
+  "demand_charge_per_kVA": 350,
+  "schedule": [
+    {"hours": "00:00-06:00", "type": "Night_Off_Peak", "multiplier": 0.85, "rate_per_kWh": 6.375},
+    {"hours": "06:00-09:00", "type": "Morning_Normal", "multiplier": 1.0, "rate_per_kWh": 7.50},
+    {"hours": "09:00-12:00", "type": "Solar_Off_Peak", "multiplier": 0.80, "rate_per_kWh": 6.00},
+    {"hours": "12:00-16:00", "type": "Solar_Off_Peak", "multiplier": 0.80, "rate_per_kWh": 6.00},
+    {"hours": "16:00-18:00", "type": "Evening_Normal", "multiplier": 1.0, "rate_per_kWh": 7.50},
+    {"hours": "18:00-22:00", "type": "Evening_Peak", "multiplier": 1.25, "rate_per_kWh": 9.375},
+    {"hours": "22:00-00:00", "type": "Night_Off_Peak", "multiplier": 0.85, "rate_per_kWh": 6.375}
+  ],
+  "penalties": {
+    "peak_demand_surcharge_above_contract_kVA": 1.5,
+    "power_factor_penalty_below_0_9": "2% of bill per 0.01 drop",
+    "maximum_demand_penalty_per_kVA_exceeded": 525
+  },
+  "incentives": {
+    "solar_injection_credit_per_kWh": 3.50,
+    "off_peak_usage_rebate_percent": 5
+  },
+  "effective_date": "2024-04-01",
+  "notes": "Based on TNERC Order No. 5 of 2024, ToD tariff mandatory for all HT consumers. Multipliers applied on energy charges only."
+}

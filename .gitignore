@@ -1,0 +1,5 @@
+.env
+__pycache__/
+*.pyc
+data/last_context_output.json
+.venv/

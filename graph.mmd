@@ -1,0 +1,43 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	input_guardrail(input_guardrail)
+	orchestrator(orchestrator)
+	fetch_weather(fetch_weather)
+	fetch_tariff(fetch_tariff)
+	fetch_carbon(fetch_carbon)
+	fetch_battery(fetch_battery)
+	post_fetch(post_fetch)
+	direct_response(direct_response)
+	data_analyzer(data_analyzer)
+	optimization_agent(optimization_agent)
+	output_guardrail(output_guardrail)
+	response_generator(response_generator)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> input_guardrail
+	data_analyzer --> optimization_agent;
+	fetch_battery --> post_fetch;
+	fetch_carbon --> post_fetch;
+	fetch_tariff --> post_fetch;
+	fetch_weather --> post_fetch;
+	input_guardrail -.-> __end__;
+	input_guardrail -.-> orchestrator;
+	optimization_agent --> output_guardrail;
+	orchestrator -.-> fetch_battery;
+	orchestrator -.-> fetch_carbon;
+	orchestrator -.-> fetch_tariff;
+	orchestrator -.-> fetch_weather;
+	orchestrator -.-> post_fetch;
+	output_guardrail -.-> optimization_agent;
+	output_guardrail -.-> response_generator;
+	post_fetch -.-> data_analyzer;
+	post_fetch -.-> direct_response;
+	direct_response --> __end__;
+	response_generator --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2,color:#1a1a2e
+	classDef first fill:#bfb6fc,color:#1a1a2e
+	classDef last fill:#bfb6fc,color:#1a1a2e

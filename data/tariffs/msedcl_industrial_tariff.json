@@ -1,0 +1,28 @@
+{
+  "utility": "MSEDCL_Industrial_Tariff",
+  "state": "Maharashtra",
+  "consumer_category": "HT_Industrial",
+  "currency": "INR",
+  "base_rate_per_kWh": 8.05,
+  "demand_charge_per_kVA": 380,
+  "schedule": [
+    {"hours": "00:00-06:00", "type": "Night_Off_Peak", "multiplier": 0.85, "rate_per_kWh": 6.84},
+    {"hours": "06:00-09:00", "type": "Morning_Normal", "multiplier": 1.0, "rate_per_kWh": 8.05},
+    {"hours": "09:00-12:00", "type": "Solar_Off_Peak", "multiplier": 0.80, "rate_per_kWh": 6.44},
+    {"hours": "12:00-16:00", "type": "Solar_Off_Peak", "multiplier": 0.80, "rate_per_kWh": 6.44},
+    {"hours": "16:00-18:00", "type": "Evening_Normal", "multiplier": 1.0, "rate_per_kWh": 8.05},
+    {"hours": "18:00-22:00", "type": "Evening_Peak", "multiplier": 1.20, "rate_per_kWh": 9.66},
+    {"hours": "22:00-00:00", "type": "Night_Off_Peak", "multiplier": 0.85, "rate_per_kWh": 6.84}
+  ],
+  "penalties": {
+    "peak_demand_surcharge_above_contract_kVA": 1.5,
+    "power_factor_penalty_below_0_9": "2% of bill per 0.01 drop",
+    "maximum_demand_penalty_per_kVA_exceeded": 570
+  },
+  "incentives": {
+    "solar_injection_credit_per_kWh": 3.25,
+    "off_peak_usage_rebate_percent": 4
+  },
+  "effective_date": "2024-04-01",
+  "notes": "Based on MERC Order 2024. ToD tariff applicable to all HT consumers above 10kW as per Ministry of Power directive."
+}
