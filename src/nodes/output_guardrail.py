@@ -19,8 +19,17 @@ SAFETY_CONSTRAINTS = {
 
 def output_guardrail_node(state: GraphState) -> dict:
     """Validate optimization strategy against hard safety constraints."""
-    print("\n🛡️  OUTPUT GUARDRAIL")
-    print("-" * 40)
+    print("\n")
+    print("│" + "─" * 76 + "│")
+    print("│" + "  🛡️  STEP 7: OUTPUT GUARDRAIL (Safety Verification)".ljust(76) + "│")
+    print("│" + "  Rule-based constraint checking (no LLM call)".ljust(76) + "│")
+    print("│" + "─" * 76 + "│")
+    print("  ├─ Constraints being verified:")
+    print(f"  │  • Battery SoC ≥ {SAFETY_CONSTRAINTS['min_battery_soc_percent']}%")
+    print(f"  │  • Extra cost ≤ ₹{SAFETY_CONSTRAINTS['max_extra_cost_inr']}")
+    print(f"  │  • Production must continue: {SAFETY_CONSTRAINTS['production_must_continue']}")
+    print(f"  │  • Pre-cooling ≤ {SAFETY_CONSTRAINTS['max_pre_cooling_reduction_c']}°C")
+    print("  │")
 
     violations = []
     warnings = []
@@ -80,17 +89,25 @@ def output_guardrail_node(state: GraphState) -> dict:
     }
 
     if is_safe:
-        print("  ✅ All safety constraints satisfied")
+        print("  ├─ [CHECK] Battery SoC ............ ✅", end="")
         if battery_sim:
-            print(f"      Battery min SoC: {battery_sim.get('min_soc_reached_percent', '?')}% (threshold: 20%)")
-        print("      Production continuity: maintained")
+            print(f" (min: {battery_sim.get('min_soc_reached_percent', '?')}%, threshold: 20%)")
+        else:
+            print("")
+        print("  ├─ [CHECK] Production continuity ... ✅ Maintained")
+        print("  ├─ [CHECK] Cost cap ............... ✅ Within budget")
+        print("  ├─ [CHECK] Pre-cooling ............ ✅ Within limits")
+        print("  └─ Result: ✅ ALL CONSTRAINTS SATISFIED")
     else:
-        print("  ❌ VIOLATIONS DETECTED:")
+        print("  ├─ ❌ VIOLATIONS DETECTED:")
         for v in violations:
-            print(f"      ⛔ {v}")
+            print(f"  │  ⛔ {v}")
+        print("  └─ Result: ❌ PLAN REJECTED — will retry optimization")
 
-    for w in warnings:
-        print(f"      ⚠️ {w}")
+    if warnings:
+        print("  ├─ Warnings:")
+        for w in warnings:
+            print(f"  │  ⚠️  {w}")
 
     # Update retry count if failed
     retry_count = state.get("retry_count", 0)

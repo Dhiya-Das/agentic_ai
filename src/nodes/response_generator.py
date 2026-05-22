@@ -41,9 +41,12 @@ Keep it concise and actionable. The facility manager needs to execute this plan,
 
 def response_generator_node(state: GraphState) -> dict:
     """Generate the final polished action plan."""
-    print("\n📋 RESPONSE GENERATOR")
-    print("-" * 40)
-    print("  🤖 Compiling final action plan...")
+    print("\n")
+    print("│" + "─" * 76 + "│")
+    print("│" + "  📋 STEP 8: RESPONSE GENERATOR (LLM Call)".ljust(76) + "│")
+    print("│" + "  Formatting final action plan for facility manager".ljust(76) + "│")
+    print("│" + "─" * 76 + "│")
+    print("  ├─ Compiling optimization strategy into action plan...")
 
     strategy = state.get("optimization_strategy")
     battery_sim = state.get("battery_simulation")
@@ -81,7 +84,9 @@ def response_generator_node(state: GraphState) -> dict:
 
     response = llm.invoke(messages)
 
-    print("  ✅ Action plan ready")
+    print("  ├─ LLM formatting complete")
+    print(f"  ├─ Response length: {len(response.content)} chars")
+    print("  └─ Result: ✅ Action plan ready for delivery")
 
     return {
         "final_response": response.content,

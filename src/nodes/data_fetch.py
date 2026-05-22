@@ -72,7 +72,11 @@ def _run_async(coro):
 def fetch_weather_node(state: GraphState) -> dict:
     """Fetch LIVE weather + solar via MCP Weather Server."""
     city = state.get("city", "chennai")
-    print(f"  ☀️  Fetching LIVE weather & solar for {city}... (MCP)")
+    print(f"  │")
+    print(f"  ├─ ☀️  [FETCH] Weather & Solar")
+    print(f"  │  ├─ Source  : MCP Weather Server (Open-Meteo API)")
+    print(f"  │  ├─ City    : {city}")
+    print(f"  │  ├─ Status  : Connecting to MCP server...")
 
     async def _fetch():
         async with get_weather_tools() as tools:
@@ -99,29 +103,39 @@ def fetch_weather_node(state: GraphState) -> dict:
     result = _run_async(_fetch())
     if isinstance(result, dict) and "summary" in result:
         s = result["summary"]
-        print(f"      Max temp: {s.get('max_temperature_c', '?')}°C | "
-              f"Solar: {s.get('total_solar_generation_kwh', '?')} kWh | "
-              f"Heatwave: {s.get('is_heatwave', '?')}")
-        print(f"      Source: {result.get('source', 'MCP')}")
+        print(f"  │  ├─ Result  : ✅ Success")
+        print(f"  │  │  Max temp     : {s.get('max_temperature_c', '?')}°C")
+        print(f"  │  │  Solar gen    : {s.get('total_solar_generation_kwh', '?')} kWh")
+        print(f"  │  │  Peak solar   : {s.get('peak_solar_generation_kw', '?')} kW")
+        print(f"  │  │  Heatwave     : {s.get('is_heatwave', '?')}")
+        print(f"  │  └─ Source  : {result.get('source', 'MCP Live')}")
     else:
-        print(f"      ⚠️ Weather issue: {result}")
+        print(f"  │  └─ Result  : ⚠️ Issue — {result}")
 
     return {"weather_data": result}
 
 
 def fetch_tariff_node(state: GraphState) -> dict:
     """Fetch electricity tariff rates (local, static)."""
-    print("  💰 Loading tariff rates... (local)")
+    print(f"  │")
+    print(f"  ├─ 💰 [FETCH] Electricity Tariff")
+    print(f"  │  ├─ Source  : Local JSON (TANGEDCO)")
     result = get_utility_tariff_rates.invoke({"utility": "tangedco"})
-    print(f"      Cheapest: ₹{result['analysis']['cheapest_rate']}/kWh ({result['analysis']['cheapest_slot']})")
-    print(f"      Expensive: ₹{result['analysis']['most_expensive_rate']}/kWh ({result['analysis']['most_expensive_slot']})")
+    print(f"  │  ├─ Result  : ✅ Success")
+    print(f"  │  │  Cheapest   : ₹{result['analysis']['cheapest_rate']}/kWh ({result['analysis']['cheapest_slot']})")
+    print(f"  │  │  Expensive  : ₹{result['analysis']['most_expensive_rate']}/kWh ({result['analysis']['most_expensive_slot']})")
+    print(f"  │  └─ Peak/Off-peak ratio: {result['analysis'].get('peak_to_offpeak_ratio', '?')}x")
     return {"tariff_data": result}
 
 
 def fetch_carbon_node(state: GraphState) -> dict:
     """Fetch LIVE carbon intensity via MCP Carbon Server."""
     city = state.get("city", "chennai")
-    print(f"  🌍 Fetching LIVE carbon intensity for {city}... (MCP)")
+    print(f"  │")
+    print(f"  ├─ 🌍 [FETCH] Grid Carbon Intensity")
+    print(f"  │  ├─ Source  : MCP Carbon Server (Grid Mix API)")
+    print(f"  │  ├─ City    : {city}")
+    print(f"  │  ├─ Status  : Connecting to MCP server...")
 
     async def _fetch():
         async with get_carbon_tools() as tools:
@@ -133,21 +147,27 @@ def fetch_carbon_node(state: GraphState) -> dict:
 
     result = _run_async(_fetch())
     if isinstance(result, dict) and "summary" in result:
-        print(f"      Clean hours: {result['summary'].get('clean_hours', '?')}")
-        print(f"      Dirty hours: {result['summary'].get('dirty_hours', '?')}")
-        print(f"      Source: {result.get('source', 'MCP')}")
+        print(f"  │  ├─ Result  : ✅ Success")
+        print(f"  │  │  Clean hours : {result['summary'].get('clean_hours', '?')}")
+        print(f"  │  │  Dirty hours : {result['summary'].get('dirty_hours', '?')}")
+        print(f"  │  └─ Source  : {result.get('source', 'MCP Live')}")
     else:
-        print(f"      ⚠️ Carbon issue: {result}")
+        print(f"  │  └─ Result  : ⚠️ Issue — {result}")
 
     return {"carbon_data": result}
 
 
 def fetch_battery_node(state: GraphState) -> dict:
     """Fetch current battery state (local, simulated)."""
-    print("  🔋 Getting battery state... (local)")
+    print(f"  │")
+    print(f"  ├─ 🔋 [FETCH] Battery State")
+    print(f"  │  ├─ Source  : Local (simulated)")
     result = get_battery_state.invoke({})
-    print(f"      SoC: {result['current_soc_percent']}% ({result['current_soc_kwh']} kWh) | "
-          f"Usable: {result['usable_kwh']} kWh")
+    print(f"  │  ├─ Result  : ✅ Success")
+    print(f"  │  │  SoC        : {result['current_soc_percent']}% ({result['current_soc_kwh']} kWh)")
+    print(f"  │  │  Usable     : {result['usable_kwh']} kWh")
+    print(f"  │  │  Capacity   : {result['battery_capacity_kwh']} kWh")
+    print(f"  │  └─ Chemistry : {result.get('chemistry', 'LFP')}")
     return {"battery_data": result}
 
 
@@ -163,12 +183,17 @@ def post_fetch_node(state: GraphState) -> dict:
     """
     data_needed = state.get("data_needed", [])
 
-    print(f"\n📦 POST-FETCH (aggregating results)")
-    print("-" * 40)
+    print(f"\n")
+    print("│" + "─" * 76 + "│")
+    print("│" + "  📦 STEP 4: POST-FETCH (Fan-in Aggregation)".ljust(76) + "│")
+    print("│" + "  All parallel fetches complete — aggregating results".ljust(76) + "│")
+    print("│" + "─" * 76 + "│")
 
     # Generate load if needed (depends on weather)
     if "load" in data_needed:
-        print("  🏭 Generating factory load profile... (local, temp-adjusted)")
+        print("  ├─ 🏭 [GENERATE] Factory Load Profile")
+        print("  │  ├─ Source  : Local (temp-adjusted simulation)")
+        print("  │  ├─ Status  : Generating with ambient temperature data...")
 
         temps = None
         date = None
@@ -185,8 +210,12 @@ def post_fetch_node(state: GraphState) -> dict:
             invoke_args["ambient_temps"] = temps
 
         load_result = get_factory_baseline_load.invoke(invoke_args)
-        print(f"      Peak demand: {load_result['summary']['peak_demand_kw']} kW at hour {load_result['summary']['peak_hour']}")
-        print(f"      Total consumption: {load_result['summary']['total_consumption_kwh']} kWh")
+        print(f"  │  ├─ Result  : ✅ Success")
+        print(f"  │  │  Peak demand  : {load_result['summary']['peak_demand_kw']} kW (hour {load_result['summary']['peak_hour']})")
+        print(f"  │  │  Total energy : {load_result['summary']['total_consumption_kwh']} kWh")
+        print(f"  │  └─ Peak HVAC   : {load_result['summary'].get('peak_hvac_kw', '?')} kW")
+        print("  └─ Aggregation complete")
         return {"load_data": load_result}
 
+    print("  └─ Aggregation complete (no load generation needed)")
     return {}

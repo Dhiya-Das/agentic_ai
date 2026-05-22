@@ -71,9 +71,13 @@ def orchestrator_node(state: GraphState) -> dict:
     This is the first LLM call in the pipeline. It decides the entire
     downstream execution path based on query understanding.
     """
-    print("\n🧠 ORCHESTRATOR (Supervisor)")
-    print("-" * 40)
-    print(f"  Planning execution for: \"{state['user_query']}\"")
+    print("\n")
+    print("│" + "─" * 76 + "│")
+    print("│" + "  🧠 STEP 2: ORCHESTRATOR (Supervisor LLM Call)".ljust(76) + "│")
+    print("│" + "  Deciding intent, data needs, and routing".ljust(76) + "│")
+    print("│" + "─" * 76 + "│")
+    print(f"  ├─ Input query: \"{state['user_query'][:60]}{'...' if len(state['user_query']) > 60 else ''}\"")
+    print(f"  ├─ Calling LLM (temperature=0.0, max_tokens=200)...")
 
     llm = get_llm(temperature=0.0, max_tokens=200)
 
@@ -100,6 +104,8 @@ def orchestrator_node(state: GraphState) -> dict:
             "reasoning": "Could not parse plan — defaulting to full optimization pipeline",
         }
 
+    print(f"  ├─ LLM responded. Parsing plan...")
+
     intent = plan.get("intent", "optimization")
     data_needed = plan.get("data_needed", ["weather", "tariff", "load", "carbon", "battery"])
     city = plan.get("city", "chennai")
@@ -109,10 +115,15 @@ def orchestrator_node(state: GraphState) -> dict:
     if "load" in data_needed and "weather" not in data_needed:
         data_needed.append("weather")
 
-    print(f"  → Intent: {intent.upper()}")
-    print(f"  → City: {city}")
-    print(f"  → Data needed: {data_needed}")
-    print(f"  → Plan: {reasoning}")
+    print(f"  │")
+    print(f"  ├─ Execution Plan:")
+    print(f"  │  ┌────────────────────────────────────────────")
+    print(f"  │  │ Intent      : {intent.upper()}")
+    print(f"  │  │ City        : {city}")
+    print(f"  │  │ Data needed : {data_needed}")
+    print(f"  │  │ Reasoning   : {reasoning}")
+    print(f"  │  └────────────────────────────────────────────")
+    print(f"  └─ Next: Dispatching parallel data fetch nodes")
 
     return {
         "intent": intent,

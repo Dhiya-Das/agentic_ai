@@ -79,7 +79,14 @@ def route_after_orchestrator(state: GraphState) -> list:
         # Nothing to fetch — go straight to post_fetch
         sends.append(Send("post_fetch", state))
 
-    print(f"\n🚀 PARALLEL DISPATCH: {[s.node for s in sends]}")
+    print(f"\n")
+    print("│" + "─" * 76 + "│")
+    print("│" + "  🚀 STEP 3: PARALLEL DATA FETCH (Send() Fan-out)".ljust(76) + "│")
+    print("│" + f"  Dispatching {len(sends)} nodes in parallel via LangGraph Send()".ljust(76) + "│")
+    print("│" + "─" * 76 + "│")
+    for s in sends:
+        print(f"  ├─ ➤ {s.node}")
+    print(f"  └─ All nodes dispatched (running concurrently)")
     return sends
 
 
@@ -99,11 +106,11 @@ def route_after_output_guardrail(state: GraphState) -> str:
         return "response_generator"
 
     if retry_count < MAX_RETRIES:
-        print(f"  🔄 Retrying optimization (attempt {retry_count + 1}/{MAX_RETRIES})...")
+        print(f"\n  🔄 RETRY: Optimization attempt {retry_count + 1}/{MAX_RETRIES} — guardrail violations detected")
         return "optimization_agent"
 
     # Max retries exceeded — generate response with warnings
-    print(f"  ⚠️ Max retries ({MAX_RETRIES}) exceeded — proceeding with warnings")
+    print(f"\n  ⚠️  MAX RETRIES ({MAX_RETRIES}) EXCEEDED — proceeding with warnings")
     return "response_generator"
 
 

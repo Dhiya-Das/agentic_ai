@@ -76,9 +76,17 @@ CONSTRAINTS (HARD - NEVER VIOLATE):
 
 def optimization_agent_node(state: GraphState) -> dict:
     """Run the optimization agent with ReAct tool-calling loop."""
-    print("\n🧮 OPTIMIZATION AGENT (ReAct)")
-    print("-" * 40)
-    print("  🤖 Computing optimal dispatch strategy...")
+    print("\n")
+    print("│" + "─" * 76 + "│")
+    print("│" + "  🧮 STEP 6: OPTIMIZATION AGENT (ReAct Pattern)".ljust(76) + "│")
+    print("│" + "  LLM autonomously calls tools to build dispatch strategy".ljust(76) + "│")
+    print("│" + "─" * 76 + "│")
+    retry_count = state.get("retry_count", 0)
+    if retry_count > 0:
+        print(f"  ├─ ⚠️  RETRY #{retry_count} (previous plan had violations)")
+    print("  ├─ Available tools: simulate_battery_dispatch, get_battery_state")
+    print("  ├─ Computing optimal dispatch strategy...")
+    print("  ├─ Computing optimal dispatch strategy...")
 
     data_analysis = state.get("data_analysis", "")
     data_context = state.get("data_context", {})
@@ -117,8 +125,25 @@ Provide your final strategy as the JSON format specified in your instructions.""
     llm = get_llm(temperature=0.3)
     agent = create_react_agent(llm, OPTIMIZATION_TOOLS, prompt=OPTIMIZATION_SYSTEM_PROMPT)
 
+    print("  ├─ ReAct agent created, starting tool-calling loop...")
+    print("  │")
+
     # Run the agent
     result = agent.invoke({"messages": [HumanMessage(content=user_message)]})
+
+    # Log tool calls made by the agent
+    tool_calls_made = []
+    for msg in result["messages"]:
+        if isinstance(msg, AIMessage) and msg.tool_calls:
+            for tc in msg.tool_calls:
+                tool_calls_made.append(tc["name"])
+        if isinstance(msg, ToolMessage):
+            print(f"  │  🔧 Tool called: {msg.name}")
+
+    if tool_calls_made:
+        print(f"  ├─ Tool calls made: {tool_calls_made}")
+    else:
+        print(f"  ├─ No tool calls made (strategy generated directly)")
 
     # Extract final response from agent messages
     final_message = result["messages"][-1]
@@ -137,13 +162,21 @@ Provide your final strategy as the JSON format specified in your instructions.""
                 pass
 
     if strategy:
-        print("  ✅ Strategy formulated and verified")
+        print("  ├─ Strategy parsing: ✅ Valid JSON")
+        print(f"  │  Strategy name: {strategy.get('strategy_name', 'N/A')}")
+        if strategy.get('projected_savings'):
+            savings = strategy['projected_savings']
+            print(f"  │  Projected cost savings  : ₹{savings.get('cost_savings_inr', '?')} ({savings.get('cost_savings_percent', '?')}%)")
+            print(f"  │  Projected CO₂ reduction : {savings.get('emission_reduction_kgCO2', '?')} kg ({savings.get('emission_reduction_percent', '?')}%)")
     else:
-        print("  ⚠️ Strategy generated (raw text, JSON parsing failed)")
+        print("  ├─ Strategy parsing: ⚠️ Raw text (JSON parsing failed)")
 
     if battery_sim:
-        print(f"      Battery simulation: Min SoC {battery_sim.get('min_soc_reached_percent', '?')}% | "
-              f"Safe: {battery_sim.get('is_safe', '?')}")
+        safe_icon = '✅' if battery_sim.get('is_safe') else '❌'
+        print(f"  ├─ Battery simulation: Min SoC {battery_sim.get('min_soc_reached_percent', '?')}% | "
+              f"Safe: {safe_icon}")
+
+    print("  └─ Result: Optimization strategy formulated")
 
     return {
         "optimization_strategy": strategy,

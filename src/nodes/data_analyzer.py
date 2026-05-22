@@ -27,15 +27,28 @@ Be precise with hours and numbers. The Optimization Agent will use your analysis
 
 def data_analyzer_node(state: GraphState) -> dict:
     """Analyze all fetched data and produce a structured summary for the optimizer."""
-    print("\n📊 DATA ANALYZER")
-    print("-" * 40)
-    print("  🤖 Analyzing data patterns and conflicts...")
+    print("\n")
+    print("│" + "─" * 76 + "│")
+    print("│" + "  📊 STEP 5: DATA ANALYZER (LLM Call)".ljust(76) + "│")
+    print("│" + "  Identifying patterns, conflicts, and optimization windows".ljust(76) + "│")
+    print("│" + "─" * 76 + "│")
+    print("  ├─ Analyzing data from all sources...")
 
     weather = state.get("weather_data", {})
     tariff = state.get("tariff_data", {})
     load = state.get("load_data", {})
     carbon = state.get("carbon_data", {})
     battery = state.get("battery_data", {})
+
+    # Show what data is available
+    sources = []
+    if weather: sources.append("Weather/Solar")
+    if tariff: sources.append("Tariff")
+    if load: sources.append("Factory Load")
+    if carbon: sources.append("Carbon Intensity")
+    if battery: sources.append("Battery State")
+    print(f"  ├─ Data sources available: {sources}")
+    print(f"  ├─ Calling LLM (temperature=0.2, max_tokens=1500)...")
 
     # Build compact data context for downstream use
     data_context = {
@@ -87,7 +100,9 @@ Provide a structured analysis highlighting critical windows, opportunities, conf
     response = llm.invoke(messages)
     analysis = response.content
 
-    print("  ✅ Data analysis complete")
+    print("  ├─ LLM analysis complete")
+    print(f"  ├─ Analysis length: {len(analysis)} chars")
+    print("  └─ Result: ✅ Data analysis ready for Optimization Agent")
 
     return {
         "data_analysis": analysis,

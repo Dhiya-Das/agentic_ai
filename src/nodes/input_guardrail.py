@@ -33,11 +33,16 @@ def input_guardrail_node(state: GraphState) -> dict:
     """Validate user query for domain relevance and prompt injection."""
     user_query = state["user_query"]
 
-    print("\n🛡️  INPUT GUARDRAIL")
-    print("-" * 40)
+    print("\n")
+    print("│" + "─" * 76 + "│")
+    print("│" + "  🛡️  STEP 1: INPUT GUARDRAIL".ljust(76) + "│")
+    print("│" + "  Rule-based validation (no LLM call)".ljust(76) + "│")
+    print("│" + "─" * 76 + "│")
+    print(f"  ├─ Checking: \"{user_query[:60]}{'...' if len(user_query) > 60 else ''}\"")
 
     if not user_query or not user_query.strip():
-        print("  ❌ Empty input rejected")
+        print("  ├─ [CHECK] Empty input .............. ❌ FAILED")
+        print("  └─ Result: REJECTED")
         return {
             "input_valid": False,
             "input_rejection_reason": "Empty input. Please provide an energy management query.",
@@ -47,26 +52,32 @@ def input_guardrail_node(state: GraphState) -> dict:
     lower_input = user_query.lower()
 
     # Prompt injection detection
+    print("  ├─ [CHECK] Prompt injection scan ..... ", end="")
     for pattern in BLOCKED_PATTERNS:
         if pattern in lower_input:
-            print(f"  ❌ Prompt injection detected: '{pattern}'")
+            print(f"❌ BLOCKED (pattern: '{pattern}')")
+            print("  └─ Result: REJECTED")
             return {
                 "input_valid": False,
                 "input_rejection_reason": "Input rejected: potentially unsafe pattern detected.",
                 "status": "failed",
             }
+    print("✅ Clean")
 
     # Domain relevance check
-    has_domain_keyword = any(keyword in lower_input for keyword in ALLOWED_DOMAINS)
-    if not has_domain_keyword:
-        print("  ❌ Query not related to energy/microgrid domain")
+    print("  ├─ [CHECK] Domain relevance ......... ", end="")
+    matched_keywords = [kw for kw in ALLOWED_DOMAINS if kw in lower_input]
+    if not matched_keywords:
+        print("❌ No domain keywords found")
+        print("  └─ Result: REJECTED")
         return {
             "input_valid": False,
             "input_rejection_reason": "Query appears unrelated to energy management or microgrid operations.",
             "status": "failed",
         }
+    print(f"✅ Matched: {matched_keywords[:5]}")
 
-    print("  ✅ Query validated — domain relevant, no injection detected")
+    print("  └─ Result: ✅ PASSED — query is valid and domain-relevant")
     return {
         "input_valid": True,
         "input_rejection_reason": None,

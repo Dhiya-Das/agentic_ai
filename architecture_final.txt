@@ -1,0 +1,97 @@
+=============================================================================================================
+📥 INGESTION & SECURITY LAYER
+=============================================================================================================
+
+  [ USER QUERY ] ──▶  uv run python main.py "query"
+                            │
+                            ▼
+              ┌──────────────────────────┐
+              │   3. INPUT GUARDRAIL     │ ──( If Malicious / Off-Topic )──▶ [ 🛑 REJECT / END ]
+              │   • Pattern Matching     │
+              │   • Deterministic Rules  │
+              └──────────────────────────┘
+                            │
+                            │ ( Valid Domain Request )
+                            ▼
+              ┌──────────────────────────┐
+              │     4. ORCHESTRATOR      │ 
+              │   • GPT-4o-mini          │
+              │   • Intent: Opt vs Info  │
+              │   • Scope: City/Battery  │
+              └──────────────────────────┘
+                            │
+                            ▼
+=============================================================================================================
+🔄 CONTEXT DATA & DISTRIBUTED PARALLEL FETCH LAYER (Model Context Protocol)
+=============================================================================================================
+
+              📡 Orchestrator Triggers Concurrent Fetch Lanes via LangGraph Send()
+              ┌─────────────────────┬──────────────────────┬─────────────────────┐
+              ▼                     ▼                      ▼                     ▼
+       ┌──────────────┐      ┌──────────────┐       ┌──────────────┐      ┌──────────────┐
+       │ FETCH WEATHER│      │ FETCH TARIFF │       │ FETCH CARBON │      │FETCH BATTERY │
+       │  MCP Server  │      │  Local JSON  │       │  MCP Server  │      │ Sim Function │
+       │ (Open-Meteo) │      │(MSEDCL/TANG.)│       │  (Grid Mix)  │      │ (Current SoC)│
+       └──────┬───────┘      └──────┬───────┘       └──────┬───────┘      └──────┬───────┘
+              │                     │                      │                     │
+              └─────────────────────┼──────────────────────┴─────────────────────┘
+                                    ▼
+                      ┌──────────────────────────┐
+                      │    5. POST-FETCH ENGINE  │
+                      │  • Compiles Data State   │
+                      │  • Evaluates Plant Load  │
+                      └──────────────────────────┘
+                                    │
+                                    ▼
+=============================================================================================================
+🔀 ROUTING & AGENT PROCESSING LAYER
+=============================================================================================================
+
+                                ⚡ 6. ROUTING FORK
+                                    │
+          ┌─────────────────────────┴─────────────────────────┐
+          │ (Intent = "informational")                        │ (Intent = "optimization")
+          ▼                                                   ▼
+┌──────────────────────────┐                        ┌──────────────────────────┐
+│   7. DIRECT RESPONSE     │                        │     8. DATA ANALYZER     │
+│ • Single LLM Synthesis   │                        │ • Context Reduction      │
+│ • Bypasses Analytics     │                        │ • Identifies Peaks/Risks │
+└─────────┬────────────────┘                        └──────────┬───────────────┘
+          │                                                    │
+          │                                                    ▼
+          │                                         ┌──────────────────────────┐
+          │                                         │  9. OPTIMIZATION AGENT   │◀┐
+          │                                         │  • LangGraph ReAct Loop  │ │
+          │                                         │  • GPT-4o-mini           │ │
+          │                                         └──────────┬───────────────┘ │
+          │                                                    │                 │
+          │                                                    │ Generates Strategy│
+          │                                                    ▼                 │ 🔁 CRITICAL RETRY LOOP
+          │                                         ┌──────────────────────────┐ │    (Max 2 Tries)
+          │                                         │  🛠️ INTERNAL SIM TOOLS   │ │
+          │                                         │  • simulate_dispatch()   │ │
+          │                                         │  • get_battery_state()   │ │
+          │                                         └──────────┬───────────────┘ │
+          │                                                    │                 │
+          │                                                    ▼                 │
+          │                                         ┌──────────────────────────┐ │
+          │                                         │   10. OUTPUT GUARDRAIL   │ │
+          │                                         │  • Rule-Based Safety Check│ │
+          │                                         │  • Enforces Battery ≥20% │ │
+          │                                         └──────────┬───────────────┘ │
+          │                                                    │                 │
+          │                                                    │ (Failed Rules)  │
+          │                                                    └─────────────────┘
+          │                                                    │
+          │                                                    │ (Passed Rules)
+          │                                                    ▼
+          │                                         ┌──────────────────────────┐
+          │                                         │  11. RESPONSE GENERATOR  │
+          │                                         │ • Formats Action Plan    │
+          │                                         │ • Markdown Presentation  │
+          │                                         └──────────┬───────────────┘
+          │                                                    │
+          └─────────────────────────┬──────────────────────────┘
+                                    │
+                                    ▼
+                         [ 🚀 FINAL OUTPUT CLEAN END ]

@@ -23,9 +23,13 @@ Do not suggest optimization actions unless explicitly asked — just present the
 
 def direct_response_node(state: GraphState) -> dict:
     """Generate a direct factual response for informational queries."""
-    print("\n💬 DIRECT RESPONSE")
-    print("-" * 40)
-    print("  🤖 Generating informational response...")
+    print("\n")
+    print("│" + "─" * 76 + "│")
+    print("│" + "  💬 STEP 5: DIRECT RESPONSE (Informational Path)".ljust(76) + "│")
+    print("│" + "  Answering factual query using fetched data".ljust(76) + "│")
+    print("│" + "─" * 76 + "│")
+    print(f"  ├─ Query: \"{state['user_query'][:60]}{'...' if len(state['user_query']) > 60 else ''}\"")
+    print("  ├─ Generating informational response...")
 
     # Gather whatever data was fetched
     available_data = {}
@@ -54,7 +58,8 @@ Answer the user's question directly using this data."""),
     ]
 
     response = llm.invoke(messages)
-    print("  ✅ Response ready")
+    print(f"  ├─ Response length: {len(response.content)} chars")
+    print("  └─ Result: ✅ Informational response ready")
 
     return {
         "final_response": response.content,
